@@ -1,18 +1,20 @@
 <script setup>
 import { ref, computed } from "vue";
-// envoie du body a l'enfant
+
+// envoi du body au composant enfant
 const props = defineProps({
   body: {
     type: String,
     required: true,
   },
 });
-// computed pour monter les 100 caracteres first
+
+// texte raccourci (premiers mots)
 const shortText = computed(() => {
   return props.body.split(" ").splice(0, 10).join(" ");
 });
 
-// Fonction pour basculer entre text reduit => long
+// gestion de l’affichage du contenu complet
 const showPopUp = ref(false);
 
 function togglePopUp() {
@@ -21,46 +23,55 @@ function togglePopUp() {
 </script>
 
 <template>
-  <div>
-    <!-- texte reduit -->
+  <article>
+    <!-- aperçu du texte -->
     <p>
-      {{ shortText }}...
-      <button @click="togglePopUp">Lire la suite</button>
+      {{ shortText }}…
+      <button type="button" @click="togglePopUp">
+        Lire la suite
+      </button>
     </p>
-    <!-- popUp : texte complet -->
-    <div v-if="showPopUp" class="popUp">
+
+    <!-- contenu complet -->
+    <section v-if="showPopUp" class="popUp" role="dialog" aria-modal="true">
       <div class="popUpContent">
         <p>{{ props.body }}</p>
-        <button @click="togglePopUp">Adios 😂</button>
+        <button type="button" @click="togglePopUp">
+          Fermer
+        </button>
       </div>
-    </div>
-  </div>
+    </section>
+  </article>
 </template>
 
+
 <style scoped>
-/* Fond semi-transparent couvrant tout l'écran */
 .popUp {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(245, 245, 245, 0.774);
-
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4); /* Fond sombre transparent */
   display: flex;
-  justify-content: center;
-  align-items: center;
+  justify-content: center; /* Centre horizontalement le carré */
+  align-items: center;     /* Centre verticalement le carré */
   z-index: 1000;
 }
 
-/* Contenu du popup */
-.popupContent {
-  background: rgba(255, 255, 255, 0.548);
-  padding: 20px;
-  border-radius: 8px;
-  max-width: 600px;
-  width: 90%;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+/* Le petit carré blanc au milieu */
+.popUpContent {
+  background: white;
+  width: 350px;       /* Largeur fixe du petit carré */
+  min-height: 200px;  /* Hauteur minimale */
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  color: black;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
 }
 button {
   margin-top: 10px;
